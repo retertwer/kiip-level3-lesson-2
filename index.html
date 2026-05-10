@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 3 Lesson 2 Quiz - 성격</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hanuman:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        body { font-family: 'Hanuman', serif; background-color: #f8fafc; }
+        .korean { font-family: 'Noto Sans KR', sans-serif; }
+        .btn-option:disabled { cursor: not-allowed; opacity: 0.8; }
+        .correct { background-color: #10b981 !important; color: white; border-color: #059669; }
+        .wrong { background-color: #ef4444 !important; color: white; border-color: #dc2626; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="p-4 md:p-6 lg:p-10">
+    <div id="app" class="max-w-2xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+        <!-- Progress Bar -->
+        <div class="bg-gray-100 h-3">
+            <div id="progress" class="bg-gradient-to-r from-indigo-500 to-purple-600 h-3 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div id="quiz-container" class="p-6 md:p-8">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-indigo-600 font-bold text-sm uppercase tracking-widest">KIIP Level 3 - Lesson 2</h1>
+                    <span id="question-count" class="text-gray-400 text-xs font-medium">សំណួរទី 1/30</span>
+                </div>
+                <div class="flex gap-3">
+                    <button id="tts-btn" class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-all flex items-center justify-center shadow-sm" onclick="speakCurrentQuestion()">
+                        <i class="fas fa-volume-up text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div id="question-area" class="mb-8">
+                <div class="bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100 mb-4 shadow-inner">
+                    <p id="question-text" class="text-xl korean leading-relaxed text-gray-800 font-semibold"></p>
+                    <p id="question-translation" class="text-indigo-900/60 text-sm mt-4 hidden border-t border-indigo-100 pt-3 italic"></p>
+                </div>
+            </div>
+
+            <!-- Options Area -->
+            <div id="options-grid" class="grid grid-cols-1 gap-4">
+                <!-- Options will be generated here -->
+            </div>
+
+            <!-- Help Buttons (Power-ups) -->
+            <div id="power-ups" class="mt-10 flex flex-wrap gap-3 border-t border-gray-100 pt-8">
+                <button onclick="hintTranslate()" class="flex-1 min-w-[120px] bg-amber-50 text-amber-700 px-4 py-3 rounded-xl text-sm font-bold border border-amber-200 hover:shadow-md transition-all">
+                    <i class="fas fa-language mr-2"></i> បកប្រែសំណួរ
+                </button>
+                <button id="fifty-fifty" onclick="hintFiftyFifty()" class="flex-1 min-w-[120px] bg-blue-50 text-blue-700 px-4 py-3 rounded-xl text-sm font-bold border border-blue-200 hover:shadow-md transition-all">
+                    <i class="fas fa-magic mr-2"></i> កាត់ ៥០/៥០
+                </button>
+                <button onclick="hintTranslateOptions()" class="flex-1 min-w-[120px] bg-emerald-50 text-emerald-700 px-4 py-3 rounded-xl text-sm font-bold border border-emerald-200 hover:shadow-md transition-all">
+                    <i class="fas fa-list-ul mr-2"></i> បកប្រែចម្លើយ
+                </button>
+            </div>
+
+            <!-- Explanation Area (Hidden initially) -->
+            <div id="explanation-area" class="mt-8 p-6 bg-gray-50 rounded-2xl border border-gray-200 hidden fade-in">
+                <h4 class="font-bold text-gray-800 mb-3 flex items-center text-lg">
+                    <i class="fas fa-lightbulb mr-2 text-yellow-500"></i> ការពន្យល់ (Explanation)
+                </h4>
+                <div id="explanation-content" class="text-sm text-gray-700 leading-relaxed space-y-4">
+                    <!-- Dynamic content -->
+                </div>
+                <button onclick="nextQuestion()" class="w-full mt-8 bg-indigo-600 text-white py-4 rounded-2xl font-bold hover:bg-indigo-700 transition-all shadow-lg hover:shadow-indigo-200 active:scale-95">
+                    សំណួរបន្ទាប់ <i class="fas fa-chevron-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="p-10 text-center hidden fade-in">
+            <div class="mb-8">
+                <div class="w-28 h-28 bg-indigo-100 text-indigo-600 rounded-3xl flex items-center justify-center mx-auto text-5xl mb-6 shadow-xl rotate-3">
+                    <i class="fas fa-award"></i>
+                </div>
+                <h2 class="text-4xl font-black text-gray-800 tracking-tight">អបអរសាទរ!</h2>
+                <p class="text-gray-500 mt-3 text-lg">មេរៀនទី ២៖ 성격 (ចរិតលក្ខណៈ)</p>
+            </div>
+            
+            <div class="text-7xl font-black text-indigo-600 mb-10 drop-shadow-sm" id="final-score">0%</div>
+            
+            <div class="grid grid-cols-2 gap-6 mb-10">
+                <div class="bg-emerald-50 p-6 rounded-2xl border border-emerald-100 shadow-sm">
+                    <p class="text-emerald-600 text-xs font-bold uppercase mb-1">ចម្លើយត្រូវ</p>
+                    <p class="text-3xl font-black text-emerald-700" id="correct-count">0</p>
+                </div>
+                <div class="bg-rose-50 p-6 rounded-2xl border border-rose-100 shadow-sm">
+                    <p class="text-rose-600 text-xs font-bold uppercase mb-1">ចម្លើយខុស</p>
+                    <p class="text-3xl font-black text-rose-700" id="wrong-count">0</p>
+                </div>
+            </div>
+            
+            <div class="space-y-4">
+                <button onclick="location.reload()" class="w-full bg-indigo-600 text-white py-5 rounded-2xl font-bold hover:bg-indigo-700 transition-all shadow-xl hover:shadow-indigo-200">
+                    <i class="fas fa-redo-alt mr-2"></i> ធ្វើតេស្តឡើងវិញ
+                </button>
+                <button onclick="reviewMode()" class="w-full bg-white text-indigo-600 border-2 border-indigo-600 py-5 rounded-2xl font-bold hover:bg-indigo-50 transition-all">
+                    <i class="fas fa-search-plus mr-2"></i> ពិនិត្យមើលចម្លើយឡើងវិញ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Vocabulary & Grammar (1-10)
+            {
+                q: "가: 예전에는 성격이 급했는데 지금은 많이 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ).<br>나: 그래요? 아주 여유 있어 보여요.",
+                options: ["느긋해졌어요", "느긋해 대신에", "활발해졌어요", "활발한 대신에"],
+                ans: 0,
+                trans: "가: កាលពីមុនខ្ញុំជាមនុស្សចិត្តក្តៅ (ប្រញាប់) តែឥឡូវបាន ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ច្រើនហើយ។<br>나: អីចឹងមែនទេ? មើលទៅអ្នកមានភាពធូរស្រាល (មិនប្រញាប់) ណាស់។",
+                optTrans: ["បានប្រែជាធូរស្រាល/មិនប្រញាប់", "ជំនួសឱ្យធូរស្រាល", "បានប្រែជារស់រវើក", "ជំនួសឱ្យរស់រវើក"],
+                explain: "성격이 급하다 (ចិត្តក្តៅ/ប្រញាប់) ផ្ទុយនឹង 느긋하다 (ធូរស្រាល/មិនប្រញាប់)។ វេយ្យាករណ៍ -어지다 ប្រើដើម្បីបង្ហាញពីការផ្លាស់ប្តូរស្ថានភាព។",
+                breakdown: "• 성격이 급하다 (ចិត្តក្តៅ/ប្រញាប់)<br>• 느긋하다 (ធូរស្រាល/មិនប្រញាប់/Relaxed)<br>• -어지다 (ប្រែជា/ក្លាយជា)"
+            },
+            {
+                q: "가: 에디 씨는 성격이 어때요?<br>나: 일할 때는 아주 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 실수하는 법이 없어요.",
+                options: ["덤벙대는", "꼼꼼해서", "꼼꼼한 대신에", "덤벙대서"],
+                ans: 1,
+                trans: "가: តើលោកអេឌីមានចរិតយ៉ាងម៉េចដែរ?<br>나: ពេលធ្វើការគាត់ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ខ្លាំងណាស់ មិនដែលខុសឆ្គងឡើយ។",
+                optTrans: ["ដែលធ្វេសប្រហែស", "ដោយសារហ្មត់ចត់", "ជំនួសឱ្យហ្មត់ចត់", "ដោយសារធ្វេសប្រហែស"],
+                explain: "실수하는 법이 없다 (មិនដែលខុសឆ្គង) គឺត្រូវប្រើជាមួយ 꼼꼼하다 (ហ្មត់ចត់/ផ្ចិតផ្ចង់)។",
+                breakdown: "• 꼼꼼하다 (ហ្មត់ចត់/ផ្ចិតផ្ចង់)<br>• 덤벙대다 (ធ្វេសប្រហែស/ខ្ជីខ្ជា)<br>• 실수 (ការខុសឆ្គង)"
+            },
+            {
+                q: "가: 주말에도 일을 해요?<br>나: 네, 주말에 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 평일에 하루 쉬어요.",
+                options: ["일해지는 대신에", "일하는 대신에", "일해지는", "일하는"],
+                ans: 1,
+                trans: "가: តើធ្វើការនៅថ្ងៃចុងសប្តាហ៍ដែរមែនទេ?<br>나: បាទ/ចាស គឺ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) នៅថ្ងៃចុងសប្តាហ៍ ខ្ញុំសម្រាកមួយថ្ងៃនៅថ្ងៃធម្មតាវិញ។",
+                optTrans: ["ជំនួសឱ្យប្រែជាធ្វើការ", "ជំនួសឱ្យការធ្វើការ", "ប្រែជាធ្វើការ", "ធ្វើការ"],
+                explain: "វេយ្យាករណ៍ -는 대신에 ប្រើដើម្បីបង្ហាញពីការដោះដូរ ឬការប៉ះប៉ូវ (ធ្វើការថ្ងៃចុងសប្តាហ៍ ប្តូរមកសម្រាកថ្ងៃធម្មតាវិញ)។",
+                breakdown: "• -는 대신에 (ជំនួសឱ្យ/ជាថ្នូរនឹង)<br>• 평일 (ថ្ងៃធ្វើការធម្មតា/Weekday)"
+            },
+            {
+                q: "날씨가 따뜻해지면서 제 마음도 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ).",
+                options: ["밝아졌어요", "밝은 대신에", "급해졌어요", "급한 대신에"],
+                ans: 0,
+                trans: "នៅពេលអាកាសធាតុកាន់តែមានភាពកក់ក្តៅ ចិត្តរបស់ខ្ញុំក៏ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ដែរ។",
+                optTrans: ["បានប្រែជាស្រស់ថ្លា/ភ្លឺស្វាង", "ជំនួសឱ្យស្រស់ថ្លា", "បានប្រែជាប្រញាប់", "ជំនួសឱ្យប្រញាប់"],
+                explain: "អាកាសធាតុកក់ក្តៅ (따뜻해지다) ជាទូទៅធ្វើឱ្យចិត្តមនុស្ស 밝아지다 (ស្រស់ថ្លា/រីករាយ)។",
+                breakdown: "• 따뜻하다 (កក់ក្តៅ)<br>• 밝다 (ស្រស់ថ្លា/ភ្លឺស្វាង)"
+            },
+            {
+                q: "가: 어제 빌려준 책 다 읽었어요?<br>나: 아니요, 어제 너무 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 못 읽었어요.",
+                options: ["피곤해지는 대신에", "피곤해서", "피곤해져서", "피곤한 대신에"],
+                ans: 2,
+                trans: "가: តើអានសៀវភៅដែលខ្ញុំឱ្យខ្ចីម្សិលមិញចប់ហើយឬនៅ?<br>나: អត់ទេ ម្សិលមិញដោយសារតែ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ពេក ទើបអានមិនបាន។",
+                optTrans: ["ជំនួសឱ្យប្រែជាហត់", "ដោយសារតែហត់", "ដោយសារតែបានប្រែជាហត់", "ជំនួសឱ្យហត់"],
+                explain: "ក្នុងបរិបទដែលស្ថានភាពសុខភាពប្រែប្រួល (ពីធម្មតាមកហត់) យើងប្រើ 피곤해지다។",
+                breakdown: "• 피곤하다 (ហត់នឿយ)<br>• -어지다 (ប្រែជា/ក្លាយជា)"
+            },
+            {
+                q: "그 사람은 성격이 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 남의 말을 잘 듣지 않아요.",
+                options: ["고집이 세서", "고집이 센 대신에", "활발해서", "활발한 대신에"],
+                ans: 0,
+                trans: "គាត់មានចរិត ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ទើបមិនសូវស្តាប់សម្តីអ្នកដទៃឡើយ។",
+                optTrans: ["ដោយសាររឹងរូស", "ជំនួសឱ្យរឹងរូស", "ដោយសាររស់រវើក", "ជំនួសឱ្យរស់រវើក"],
+                explain: "고집이 세다 (រឹងរូស) គឺជាពាក្យដែលប្រើចំពោះមនុស្សដែលមិនព្រមស្តាប់អ្នកដទៃ។",
+                breakdown: "• 고집이 세다 (រឹងរូស/មានមានៈខ្លាំង)<br>• 남의 말 (សម្តីអ្នកដទៃ)"
+            },
+            {
+                q: "가: 한국 생활이 어때요?<br>나: 처음에는 힘들었지만 지금은 많이 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ).",
+                options: ["익숙해졌어요", "익숙해진 대신에", "불편해졌어요", "불편해진 대신에"],
+                ans: 0,
+                trans: "가: តើជីវិតរស់នៅកូរ៉េយ៉ាងម៉េចដែរ?<br>나: ដំបូងឡើយពិបាកណាស់ តែឥឡូវ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ច្រើនហើយ។",
+                optTrans: ["បានប្រែជាស៊ាំ/ទម្លាប់", "ជំនួសឱ្យការស៊ាំ", "បានប្រែជាមិនស្រួល", "ជំនួសឱ្យមិនស្រួល"],
+                explain: "익숙해지다 មានន័យថា កាន់តែទម្លាប់ ឬកាន់តែស៊ាំជាមួយអ្វីមួយ។",
+                breakdown: "• 힘들다 (ពិបាក/ហត់)<br>• 익숙하다 (ស៊ាំ/ទម្លាប់)"
+            },
+            {
+                q: "가: 저 식당은 맛은 있는데 가격이 너무 비싸요.<br>나: 네, 비싼 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 재료가 아주 신선하잖아요.",
+                options: ["대신에", "지는 대신에", "어지는", "어지다"],
+                ans: 0,
+                trans: "가: ហាងបាយនោះរសជាតិឆ្ងាញ់ តែតម្លៃថ្លៃពេក។<br>나: បាទ/ចាស គឺ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ថ្លៃ តែគ្រឿងផ្សំគេស្រស់ៗខ្លាំងណាស់តើ។",
+                optTrans: ["ជំនួសឱ្យ/ជាថ្នូរនឹង", "ជំនួសឱ្យការប្រែជា", "ដែលប្រែជា", "ប្រែជា"],
+                explain: "-는/은 대신에 ប្រើនៅទីនេះដើម្បីបង្ហាញពី 'ការប៉ះប៉ូវ' (ទោះថ្លៃ តែគុណភាពល្អ)។",
+                breakdown: "• 재료 (គ្រឿងផ្សំ)<br>• 신선하다 (ស្រស់)"
+            },
+            {
+                q: "제 동생은 성격이 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 사람들 앞에서 말을 잘 못해요.",
+                options: ["활발해서", "얌전해서", "시끄러워서", "급해서"],
+                ans: 1,
+                trans: "ប្អូនរបស់ខ្ញុំមានចរិត ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) មិនសូវហ៊ាននិយាយនៅចំពោះមុខមនុស្សច្រើនទេ។",
+                optTrans: ["ដោយសាររស់រវើក", "ដោយសារស្លូតបូត/ស្ងប់ស្ងាត់", "ដោយសារឡូឡា", "ដោយសារប្រញាប់"],
+                explain: "얌전하다 (ស្លូតបូត/ស្ងប់ស្ងាត់) ប្រើចំពោះមនុស្សដែលមិនសូវមាត់ក ឬមិនសូវរពិស។",
+                breakdown: "• 얌전하다 (ស្លូតបូត/សុភាពរាបសារ)<br>• 사람들 앞에서 (នៅចំពោះមុខមនុស្ស)"
+            },
+            {
+                q: "가: 성격이 참 밝으시네요.<br>나: 회사 동료들과 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 성격이 많이 변했어요.",
+                options: ["어울리는 대신에", "어울리면서", "어울려지는", "어울리지 않는"],
+                ans: 1,
+                trans: "가: ចរិតអ្នកស្រស់ថ្លាខ្លាំងណាស់។<br>나: ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ជាមួយមិត្តរួមការងារ ទើបចរិតខ្ញុំប្តូរច្រើនបែបនេះ។",
+                optTrans: ["ជំនួសឱ្យការសេពគប់", "បណ្តើរ/ខណៈពេលសេពគប់", "ដែលប្រែជាសេពគប់", "ដែលមិនសេពគប់"],
+                explain: "어울리다 (សេពគប់/ចុះសម្រុង) ជាមួយអ្នកដទៃ គឺជាមូលហេតុធ្វើឱ្យចរិតផ្លាស់ប្តូរ។",
+                breakdown: "• 어울리다 (សេពគប់/ចុះសម្រុង)<br>• 변하다 (ផ្លាស់ប្តូរ)"
+            },
+
+            // Reading Comprehension (11-25)
+            {
+                q: "[11-12] 다음 글을 읽고 물음에 답하십시오.<br><br>저는 원래 성격이 아주 급한 편이었습니다. 그래서 무슨 일을 할 때 항상 서두르다가 실수를 많이 했습니다. 하지만 요가를 시작하면서 성격이 많이 ( &nbsp; ㉠ &nbsp; ). 이제는 서두르지 않고 차분하게 일을 처리하려고 노력합니다.",
+                options: ["급해졌습니다", "느긋해졌습니다", "복잡해졌습니다", "심해졌습니다"],
+                ans: 1,
+                trans: "[11-12] អានអត្ថបទខាងក្រោម៖<br>ដើមឡើយ ខ្ញុំជាមនុស្សដែលមានចិត្តប្រញាប់ (ចិត្តក្តៅ) ណាស់។ ដូច្នេះពេលធ្វើការអ្វីមួយ ខ្ញុំតែងតែប្រញាប់ប្រញាល់រហូតធ្វើឱ្យមានកំហុសច្រើន។ ប៉ុន្តែចាប់តាំងពីចាប់ផ្តើមហាត់យោគៈមក ចរិតរបស់ខ្ញុំបាន ( &nbsp; ㉠ &nbsp; ) ច្រើន។ ឥឡូវនេះ ខ្ញុំព្យាយាមដោះស្រាយការងារដោយភាពស្ងប់ស្ងាត់ និងមិនប្រញាប់ប្រញាល់ឡើយ។",
+                optTrans: ["បានប្រែជាប្រញាប់", "បានប្រែជាធូរស្រាល/មិនប្រញាប់", "បានប្រែជាស្មុគស្មាញ", "បានប្រែជាធ្ងន់ធ្ងរ"],
+                explain: "អត្ថបទបញ្ជាក់ថា ឥឡូវមិនប្រញាប់ (서두르지 않다) និងស្ងប់ស្ងាត់ (차분하다) ដូច្នេះចម្លើយគឺ 느긋해지다។",
+                breakdown: "• 서두르다 (ប្រញាប់ប្រញាល់)<br>• 차분하다 (ស្ងប់ស្ងាត់/ស្រគត់ស្រគំ)"
+            },
+            {
+                q: "위 글의 내용과 같은 것은 무엇입니까?",
+                options: ["이 사람은 지금도 실수를 많이 합니다.", "이 사람은 요가를 한 후에 성격이 변했습니다.", "이 사람은 원래 차분한 성격이었습니다.", "이 사람은 일을 아주 빨리 처리합니다."],
+                ans: 1,
+                trans: "តើខ្លឹមសារមួយណាដែលត្រូវនឹងអត្ថបទខាងលើ?",
+                optTrans: ["អ្នកនេះឥឡូវក៏នៅតែធ្វើខុសច្រើនដែរ។", "អ្នកនេះបានប្តូរចរិតបន្ទាប់ពីហាត់យោគៈ។", "ដើមឡើយ អ្នកនេះជាមនុស្សស្ងប់ស្ងាត់។", "អ្នកនេះដោះស្រាយការងារបានយ៉ាងលឿនបំផុត។"],
+                explain: "ក្នុងអត្ថបទនិយាយថា '하지만 요가를 시작하면서 성격이 많이 느긋해졌습니다'។",
+                breakdown: "• 요가를 하다 (ហាត់យោគៈ)<br>• 성격이 변하다 (ប្តូរចរិត)"
+            },
+            {
+                q: "제 친구 메이 씨는 성격이 아주 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ). 그래서 주위에 항상 친구들이 많고 인기가 좋습니다.",
+                options: ["소극적입니다", "활발합니다", "내성적입니다", "얌전합니다"],
+                ans: 1,
+                trans: "មិត្តភក្តិខ្ញុំ កញ្ញាមេយ មានចរិត ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ខ្លាំងណាស់។ ហេតុនេះហើយ ទើបនៅជុំវិញនាងសម្បូរមិត្តភក្តិ និងមានគេចូលចិត្តច្រើន។",
+                optTrans: ["អសកម្ម/មិនសូវមាត់ក", "រស់រវើក/ហំហួន", " introvert/ក្នុង", "ស្លូតបូត/ស្ងៀមស្ងាត់"],
+                explain: "ការដែលមានមិត្តភក្តិច្រើន និងមានគេចូលចិត្ត បញ្ជាក់ពីចរិត 활발하다 (រស់រវើក)។",
+                breakdown: "• 활발하다 (រស់រវើក/ហំហួន/Active)<br>• 인기가 좋다 (មានគេចូលចិត្តច្រើន)"
+            },
+            {
+                q: "저는 물건을 잘 잃어버리는 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 성격입니다. 그래서 가방 안에 무엇이 있는지 자주 확인해야 합니다.",
+                options: ["꼼꼼한", "덤벙대는", "신중한", "정확한"],
+                ans: 1,
+                trans: "ខ្ញុំជាមនុស្សដែលមានចរិត ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ដែលចូលចិត្តធ្វើឱ្យបាត់របស់របរ។ ដូច្នេះ ខ្ញុំត្រូវតែពិនិត្យមើលក្នុងកាបូបឱ្យបានញឹកញាប់។",
+                optTrans: ["ហ្មត់ចត់", "ធ្វេសប្រហែស/ខ្ជីខ្ជា", "ប្រុងប្រយ័ត្ន/ពិចារណា", "ច្បាស់លាស់"],
+                explain: "물건을 잃어버리다 (ធ្វើឱ្យបាត់របស់) គឺត្រូវជាមួយចរិត 덤벙대다 (ធ្វេសប្រហែស)។",
+                breakdown: "• 덤벙대다 (ធ្វេសប្រហែស/ខ្ជីខ្ជា/Careless)<br>• 확인하다 (ពិនិត្យ/Check)"
+            },
+            {
+                q: "한국어 공부가 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 재미있어서 매일 학원에 갑니다.",
+                options: ["어려워지는 대신에", "어려워져서", "어렵지만", "어려운 대신에"],
+                ans: 2,
+                trans: "ការរៀនភាសាកូរ៉េ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) តែវាសប្បាយ ទើបខ្ញុំទៅសាលារាល់ថ្ងៃ។",
+                optTrans: ["ជំនួសឱ្យការប្រែជាពិបាក", "ដោយសារតែប្រែជាពិបាក", "ទោះបីជាពិបាក", "ជំនួសឱ្យពិបាក"],
+                explain: "ប្រើ -지만 (ទោះបីជា/ប៉ុន្តែ) ដើម្បីបង្ហាញពីភាពផ្ទុយគ្នា (ពិបាក តែសប្បាយ)។ ចំណាំ៖ '어려운 대신에' ក៏អាចប្រើបានដែរក្នុងន័យដោះដូរ ប៉ុន្តែក្នុងជម្រើសនេះ '어렵지만' សមស្របបំផុត។",
+                breakdown: "• 어렵다 (ពិបាក)<br>• 재미있다 (សប្បាយ)"
+            },
+            {
+                q: "가: 에디 씨, 얼굴이 좋아 보여요!<br>나: 그래요? 요즘 운동을 하니까 몸이 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ).",
+                options: ["건강해졌어요", "건강한 대신에", "피곤해졌어요", "피곤한 대신에"],
+                ans: 0,
+                trans: "가: លោកអេឌី មើលទៅមុខមាត់ស្រស់ស្រាយណាស់!<br>나: មែនឬ? មកពីសព្វថ្ងៃខ្ញុំហាត់ប្រាណ ទើបសុខភាព ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )។",
+                optTrans: ["បានប្រែជាល្អ/រឹងមាំ", "ជំនួសឱ្យរឹងមាំ", "បានប្រែជាហត់", "ជំនួសឱ្យហត់"],
+                explain: "ការហាត់ប្រាណធ្វើឱ្យ 건강해지다 (ប្រែជាមានសុខភាពល្អ)។",
+                breakdown: "• 건강하다 (សុខភាពល្អ/រឹងមាំ)<br>• 운동하다 (ហាត់ប្រាណ)"
+            },
+            {
+                q: "성격이 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 사람은 무슨 일을 결정할 때 시간이 많이 걸립니다. 생각을 많이 하기 때문입니다.",
+                options: ["급한", "활발한", "신중한", "덤벙대는"],
+                ans: 2,
+                trans: "មនុស្សដែលមានចរិត ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) គឺចំណាយពេលយូរនៅពេលសម្រេចចិត្តអ្វីមួយ។ ព្រោះតែគេគិតច្រើន។",
+                optTrans: ["ប្រញាប់", "រស់រវើក", "ប្រុងប្រយ័ត្ន/ហ្មត់ចត់", "ធ្វេសប្រហែស"],
+                explain: "신중하다 (ប្រុងប្រយ័ត្ន/ពិចារណាដិតដល់) គឺជាចរិតដែលត្រូវគិតឱ្យបានច្រើនមុនសម្រេចចិត្ត។",
+                breakdown: "• 신중하다 (ប្រុងប្រយ័ត្ន/ហ្មត់ចត់/Prudent)<br>• 결정하다 (សម្រេចចិត្ត)"
+            },
+            {
+                q: "우리 아버지는 성격이 아주 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ). 화를 잘 내지 않으시고 항상 웃으십니다.",
+                options: ["급하십니다", "느긋하십니다", "날카로우십니다", "무뚝뚝하십니다"],
+                ans: 1,
+                trans: "ឪពុករបស់ខ្ញុំមានចរិត ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ណាស់។ គាត់មិនដែលខឹងផ្តេសផ្តាសទេ ហើយតែងតែញញឹមជានិច្ច។",
+                optTrans: ["ប្រញាប់", "ធូរស្រាល/មិនប្រញាប់", "មុតស្រួច/កាច", "គ្មើន/មិនសូវនិយាយ"],
+                explain: "មិនងាយខឹង និងញញឹមជានិច្ច គឺជាចរិត 느긋하다 (ធូរស្រាល/Relaxed)។",
+                breakdown: "• 화를 내다 (បញ្ចេញកំហឹង)<br>• 느긋하다 (ធូរស្រាល/មិនប្រញាប់)"
+            },
+            {
+                q: "가: 왜 이 옷을 샀어요?<br>나: 디자인이 예쁜 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 품질이 좀 안 좋아요.",
+                options: ["대신에", "어지다", "어지는", "어지기"],
+                ans: 0,
+                trans: "가: ហេតុអ្វីបានជាទិញអាវនេះ?<br>나: ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ម៉ូតវាស្អាត តែគុណភាពវាមិនសូវល្អទេ។",
+                optTrans: ["ជំនួសឱ្យ/ជាថ្នូរនឹង", "ប្រែជា", "ដែលប្រែជា", "ការប្រែជា"],
+                explain: "-은 대신에 ប្រើនៅទីនេះក្នុងន័យថា 'ទោះបីជាស្អាត (ជាចំណុចល្អ) តែត្រូវដោះដូរនឹងគុណភាពមិនល្អ'។",
+                breakdown: "• 디자인 (ម៉ូត/Design)<br>• 품질 (គុណភាព)"
+            },
+            {
+                q: "성격이 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 사람은 새로운 친구를 사귀는 데 시간이 많이 걸립니다. 낯을 많이 가리기 때문입니다.",
+                options: ["활발한", "내성적인", "사교적인", "외향적인"],
+                ans: 1,
+                trans: "មនុស្សដែលមានចរិត ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) គឺចំណាយពេលយូរក្នុងការរាប់អានមិត្តថ្មី។ ពីព្រោះគេអៀនអ្នកប្លែកមុខខ្លាំង។",
+                optTrans: ["រស់រវើក", " introvert/ក្នុង", "សេពគប់/សង្គម", " extrovert/ក្រៅ"],
+                explain: "내성적이다 (Introvert) ជាមនុស្សដែលចូលចិត្តនៅម្នាក់ឯង និងអៀន (낯을 가리다)។",
+                breakdown: "• 내성적 (Introvert)<br>• 낯을 가리다 (អៀនអ្នកប្លែកមុខ)"
+            },
+            {
+                q: "가: 밤에 커피를 마셔도 괜찮아요?<br>나: 아니요, 밤에 커피를 마시는 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 잠을 못 자요.",
+                options: ["대신에", "지는", "어지다", "어지는"],
+                ans: 0,
+                trans: "가: តើផឹកកាហ្វេពេលយប់មិនអីទេឬ?<br>나: អត់ទេ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ផឹកកាហ្វេពេលយប់ គឺខ្ញុំគេងមិនលក់ឡើយ។",
+                optTrans: ["ជំនួសឱ្យ/ជាថ្នូរនឹង", "ដែលប្រែជា", "ប្រែជា", "ដែលប្រែជា"],
+                explain: "-는 대신에 ប្រើដើម្បីបង្ហាញពីលទ្ធផលមិនល្អដែលកើតឡើងជាថ្នូរនឹងសកម្មភាពអ្វីមួយ។",
+                breakdown: "• 잠을 못 자다 (គេងមិនលក់)"
+            },
+            {
+                q: "옛날에는 날씨가 맑았는데 요즘은 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 날이 많아요.",
+                options: ["흐려진", "흐린 대신에", "맑아진", "맑은 대신에"],
+                ans: 0,
+                trans: "កាលពីមុនមេឃស្រឡះល្អ តែសព្វថ្ងៃសម្បូរថ្ងៃដែល ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ច្រើន។",
+                optTrans: ["ដែលបានប្រែជាស្រអាប់/អាប់អួរ", "ជំនួសឱ្យស្រអាប់", "ដែលបានប្រែជាស្រឡះ", "ជំនួសឱ្យស្រឡះ"],
+                explain: "흐려지다 (ប្រែជាស្រអាប់/អាប់អួរ) ជាការផ្លាស់ប្តូរស្ថានភាពមេឃ។",
+                breakdown: "• 흐리다 (ស្រអាប់/អាប់អួរ/Cloudy)"
+            },
+            {
+                q: "제 성격은 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 편입니다. 그래서 실수가 적고 일을 아주 정확하게 처리합니다.",
+                options: ["급한", "덤벙대는", "꼼꼼한", "느긋한"],
+                ans: 2,
+                trans: "ចរិតខ្ញុំគឺជាប្រភេទ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )។ ដូច្នេះ ខ្ញុំមិនសូវមានការខុសឆ្គង ហើយដោះស្រាយការងារបានយ៉ាងច្បាស់លាស់។",
+                optTrans: ["ប្រញាប់", "ធ្វេសប្រហែស", "ហ្មត់ចត់/ផ្ចិតផ្ចង់", "ធូរស្រាល"],
+                explain: "꼼꼼하다 គឺសមស្របបំផុតសម្រាប់ពាក្យថា 'មិនសូវខុស (실수가 적다)' និង 'ច្បាស់លាស់ (정확하다)'។",
+                breakdown: "• 꼼꼼하다 (ហ្មត់ចត់/Meticulous)<br>• 정확하다 (ច្បាស់លាស់)"
+            },
+            {
+                q: "가: 이 가방 어때요?<br>나: 가격이 저렴한 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 디자인이 마음에 안 들어요.",
+                options: ["대신에", "어지다", "어지는", "어지기"],
+                ans: 0,
+                trans: "가: តើកាបូបនេះយ៉ាងម៉េចដែរ?<br>나: ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) តម្លៃវាថោក តែខ្ញុំមិនសូវពេញចិត្តម៉ូតវាទេ។",
+                optTrans: ["ជំនួសឱ្យ/ជាថ្នូរនឹង", "ប្រែជា", "ដែលប្រែជា", "ការប្រែជា"],
+                explain: "បង្ហាញពីការដោះដូររវាងតម្លៃថោក និងម៉ូតមិនស្អាត។",
+                breakdown: "• 저렴하다 (ថោក/សមរម្យ)<br>• 마음에 들다 (ពេញចិត្ត)"
+            },
+            {
+                q: "사람의 성격은 주변 환경에 따라 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 수 있습니다.",
+                options: ["변해질", "변할", "변하는 대신에", "변해지는 대신에"],
+                ans: 1,
+                trans: "ចរិតរបស់មនុស្ស ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ទៅតាមបរិស្ថានជុំវិញខ្លួន។",
+                optTrans: ["ដែលប្រែជាប្តូរ (ខុសទម្រង់)", "អាចនឹងផ្លាស់ប្តូរ", "ជំនួសឱ្យការប្តូរ", "ជំនួសឱ្យការប្រែជាប្តូរ"],
+                explain: "변할 수 있다 (អាចផ្លាស់ប្តូរបាន)។ ចំណាំ៖ 변해지다 មិនសូវប្រើទេ គេប្រើតែ 변하다 ឬ 달라지다។",
+                breakdown: "• 주변 환경 (បរិស្ថានជុំវិញ)"
+            },
+
+            // Culture & Social Knowledge (26-30)
+            {
+                q: "다음 중 '꼼꼼한 성격'의 사람에게 가장 잘 어울리는 직업은?",
+                options: ["은행원", "운동선수", "코미디언", "연예인"],
+                ans: 0,
+                trans: "តើអាជីពមួយណាដែលស័ក្តិសមបំផុតសម្រាប់មនុស្សដែលមាន 'ចរិតហ្មត់ចត់ (꼼꼼한 성격)'?",
+                optTrans: ["បុគ្គលិកធនាគារ", "កីឡាករ", "អ្នកកំប្លែង", "អ្នកសិល្បៈ/តារា"],
+                explain: "បុគ្គលិកធនាគារ (은행원) ត្រូវដោះស្រាយបញ្ហាលុយកាក់ ដូច្នេះត្រូវការភាពហ្មត់ចត់ (꼼꼼함) បំផុត។",
+                breakdown: "• 은행원 (បុគ្គលិកធនាគារ)"
+            },
+            {
+                q: "성격이 활발하고 사교적인 사람에게 어울리는 업무는 무엇입니까?",
+                options: ["조용히 서류를 정리하는 일", "사람들을 만나고 설득하는 영업 일", "혼자 연구하는 일", "컴퓨터 프로그램을 개발하는 일"],
+                ans: 1,
+                trans: "តើការងារអ្វីដែលស័ក្តិសមសម្រាប់មនុស្សដែលមានចរិតរស់រវើក និងចូលចិត្តសង្គម?",
+                optTrans: ["ការងាររៀបចំឯកសារយ៉ាងស្ងៀមស្ងាត់", "ការងារផ្នែកលក់ (Sales) ដែលត្រូវជួបមនុស្ស និងបញ្ចុះបញ្ចូល", "ការងារស្រាវជ្រាវម្នាក់ឯង", "ការងារបង្កើតកម្មវិធីកុំព្យូទ័រ"],
+                explain: "ចរិត 사교적 (សង្គម/សេពគប់) គឺល្អបំផុតសម្រាប់ផ្នែក 영업 (ផ្នែកលក់/សេវាអតិថិជន)។",
+                breakdown: "• 영업 (ផ្នែកលក់/Sales)<br>• 설득하다 (បញ្ចុះបញ្ចូល)"
+            },
+            {
+                q: "성격이 급한 사람이 일을 할 때 주의해야 할 점은 무엇입니까?",
+                options: ["일을 너무 늦게 하는 것", "생각을 너무 많이 하는 것", "서두르다가 실수를 하는 것", "다른 사람의 말을 너무 잘 듣는 것"],
+                ans: 2,
+                trans: "តើអ្វីជាចំណុចដែលមនុស្សចិត្តក្តៅ (ប្រញាប់) ត្រូវប្រុងប្រយ័ត្នពេលធ្វើការ?",
+                optTrans: ["ធ្វើការយឺតពេក", "គិតច្រើនពេក", "ប្រញាប់ពេកនាំឱ្យមានកំហុស", "ស្តាប់សម្តីអ្នកដទៃពេក"],
+                explain: "មនុស្សចិត្តក្តៅ (성격이 급하다) តែងតែ 서두르다 (ប្រញាប់) ដែលអាចនាំឱ្យមាន 실수 (កំហុស)។",
+                breakdown: "• 주의하다 (ប្រុងប្រយ័ត្ន)"
+            },
+            {
+                q: "한국 사람들은 성격을 설명할 때 최근 무엇을 많이 사용합니까?",
+                options: ["혈액형 (A, B, AB, O)", "MBTI", "띠 (쥐, 소, 호랑이...)", "별자리"],
+                ans: 1,
+                trans: "តើជនជាតិកូរ៉េនិយមប្រើអ្វីខ្លាំងបំផុតនាពេលបច្ចុប្បន្ន ដើម្បីពណ៌នាអំពីចរិតលក្ខណៈ?",
+                optTrans: ["ប្រភេទឈាម", "MBTI", "ឆ្នាំកំណើត (ជូត, ឆ្លូវ, ខាល...)", "តារានិករ"],
+                explain: "បច្ចុប្បន្ន MBTI ពេញនិយមខ្លាំងបំផុតនៅកូរ៉េសម្រាប់ការពិភាក្សាអំពីចរិតលក្ខណៈ។",
+                breakdown: "• MBTI (តេស្តបុគ្គលិកលក្ខណៈ)"
+            },
+            {
+                q: "성격과 직업의 관계에 대한 설명으로 옳은 것은?",
+                options: ["성격은 직업 선택에 영향을 주지 않는다.", "자신의 성격에 맞는 직업을 선택하는 것이 중요하다.", "성격이 좋으면 어떤 직업이든 다 잘할 수 있다.", "직업을 가지면 성격은 절대 변하지 않는다."],
+                ans: 1,
+                trans: "តើការពណ៌នាអំពីទំនាក់ទំនងរវាងចរិត និងអាជីពមួយណាដែលត្រឹមត្រូវ?",
+                optTrans: ["ចរិតមិនមានឥទ្ធិពលលើការជ្រើសរើសការងារទេ។", "ការជ្រើសរើសការងារដែលត្រូវនឹងចរិតខ្លួនឯងគឺជារឿងសំខាន់។", "បើចរិតល្អ ធ្វើការងារអ្វីក៏បានល្អទាំងអស់។", "ពេលមានការងារហើយ ចរិតនឹងមិនប្រែប្រួលឡើយ។"],
+                explain: "ការជ្រើសរើសការងារដែលត្រូវនឹងចរិត (성격에 맞는 직업) ជួយឱ្យយើងធ្វើការបានសប្បាយ និងជោគជ័យ។",
+                breakdown: "• 영향 (ឥទ្ធិពល)"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let selectedOption = null;
+        let userAnswers = [];
+
+        function initQuiz() {
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('question-count').innerText = `សំណួរទី ${currentQuestionIndex + 1}/30`;
+            document.getElementById('question-text').innerHTML = q.q;
+            document.getElementById('question-translation').innerText = q.trans;
+            document.getElementById('question-translation').classList.add('hidden');
+            
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option w-full p-5 text-left border-2 border-gray-100 rounded-2xl hover:border-indigo-400 hover:bg-indigo-50 transition-all korean flex flex-col group';
+                btn.innerHTML = `
+                    <span class="text-lg font-medium text-gray-700 group-hover:text-indigo-700">${opt}</span>
+                    <span class="option-trans text-sm text-gray-400 hidden mt-2 italic">${q.optTrans[index]}</span>
+                `;
+                btn.onclick = () => selectOption(index);
+                optionsGrid.appendChild(btn);
+            });
+
+            document.getElementById('explanation-area').classList.add('hidden');
+            document.getElementById('progress').style.width = `${((currentQuestionIndex + 1) / 30) * 100}%`;
+            document.getElementById('fifty-fifty').disabled = false;
+            document.getElementById('fifty-fifty').classList.remove('opacity-50');
+            selectedOption = null;
+        }
+
+        function selectOption(index) {
+            if (selectedOption !== null) return;
+            
+            selectedOption = index;
+            const q = questions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.btn-option');
+            
+            userAnswers[currentQuestionIndex] = index;
+
+            if (index === q.ans) {
+                buttons[index].classList.add('correct');
+                correctAnswers++;
+            } else {
+                buttons[index].classList.add('wrong');
+                buttons[q.ans].classList.add('correct');
+                wrongAnswers++;
+            }
+
+            showFullExplanation();
+        }
+
+        function showFullExplanation() {
+            const q = questions[currentQuestionIndex];
+            const expArea = document.getElementById('explanation-area');
+            const expContent = document.getElementById('explanation-content');
+            
+            expContent.innerHTML = `
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm">
+                    <p class="text-indigo-800 font-bold mb-2">បកប្រែសំណួរ៖</p>
+                    <p class="text-gray-600 italic">${q.trans}</p>
+                </div>
+                <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                    <p class="text-indigo-800 font-bold mb-2">ការពន្យល់៖</p>
+                    <p class="text-gray-700">${q.explain}</p>
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-tighter">បំបែកពាក្យសព្ទសំខាន់ៗ៖</p>
+                    <div class="text-sm text-gray-600 leading-relaxed">${q.breakdown}</div>
+                </div>
+            `;
+            
+            expArea.classList.remove('hidden');
+            document.getElementById('question-translation').classList.remove('hidden');
+            document.querySelectorAll('.option-trans').forEach(el => el.classList.remove('hidden'));
+            document.querySelectorAll('.btn-option').forEach(btn => btn.disabled = true);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                renderQuestion();
+                // Scroll back to top smoothly
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${Math.round((correctAnswers/30)*100)}%`;
+            document.getElementById('correct-count').innerText = correctAnswers;
+            document.getElementById('wrong-count').innerText = wrongAnswers;
+        }
+
+        function hintTranslate() {
+            document.getElementById('question-translation').classList.toggle('hidden');
+        }
+
+        function hintFiftyFifty() {
+            const q = questions[currentQuestionIndex];
+            const btns = document.querySelectorAll('.btn-option');
+            let indices = [0, 1, 2, 3].filter(i => i !== q.ans);
+            indices.sort(() => Math.random() - 0.5);
+            
+            indices.slice(0, 2).forEach(idx => {
+                btns[idx].style.opacity = '0.2';
+                btns[idx].disabled = true;
+            });
+            document.getElementById('fifty-fifty').disabled = true;
+            document.getElementById('fifty-fifty').classList.add('opacity-50');
+        }
+
+        function hintTranslateOptions() {
+            document.querySelectorAll('.option-trans').forEach(el => el.classList.toggle('hidden'));
+        }
+
+        function speakCurrentQuestion() {
+            const q = questions[currentQuestionIndex];
+            const cleanText = q.q.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ');
+            speak(cleanText);
+        }
+
+        function speak(text) {
+            const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=ko&client=tw-ob`;
+            const audio = new Audio(googleTtsUrl);
+            
+            audio.play().catch(() => {
+                const msg = new SpeechSynthesisUtterance();
+                msg.text = text;
+                msg.lang = 'ko-KR';
+                window.speechSynthesis.speak(msg);
+            });
+        }
+
+        function reviewMode() {
+            currentQuestionIndex = 0;
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderReviewQuestion();
+        }
+
+        function renderReviewQuestion() {
+            renderQuestion();
+            const q = questions[currentQuestionIndex];
+            const userAns = userAnswers[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.btn-option');
+            
+            if (userAns === q.ans) {
+                buttons[userAns].classList.add('correct');
+            } else {
+                if (userAns !== undefined) buttons[userAns].classList.add('wrong');
+                buttons[q.ans].classList.add('correct');
+            }
+            
+            showFullExplanation();
+            
+            const nextBtn = document.querySelector('#explanation-area button');
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.innerText = "បញ្ចប់ការពិនិត្យ";
+                nextBtn.onclick = showResult;
+            } else {
+                nextBtn.innerText = "សំណួរបន្ទាប់ (Review Mode)";
+                nextBtn.onclick = () => {
+                    currentQuestionIndex++;
+                    renderReviewQuestion();
+                };
+            }
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
